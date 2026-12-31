@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>A4 출력</title><style>
+*{box-sizing:border-box;margin:0}body{background:#e9e9ec;color:#141414;font:600 16px/1.5 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;word-break:keep-all}
+.b{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px;background:#141414;color:#fff}.b b{flex:1;font-size:17px;min-width:0}
+button{min-height:46px;padding:0 20px;border:0;border-radius:99px;background:#fff;color:#141414;font:800 16px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}#pr{background:#ffd54d}button[hidden]{display:none}
+#m{padding:60px 20px;text-align:center;font-size:18px}img{display:block;width:min(794px,100%);height:auto;margin:14px auto;background:#fff;box-shadow:0 2px 16px #0002}
+@page{size:A4 portrait;margin:0}@media print{body{background:#fff}.b,#m{display:none!important}img{width:210mm;height:296.5mm;object-fit:contain;margin:0;box-shadow:none;break-after:page;break-inside:avoid}img:last-child{break-after:auto}}
+@media(max-width:700px){img{margin:8px auto}.b{flex-wrap:wrap}.b b{flex:1 0 100%}.b button{flex:1}}
+</style></head><body><div class="b"><b id="t"></b><button id="pr" hidden>출력하기</button><button id="sh" hidden>보내기</button></div><p id="m">불러오는 중이에요</p><main id="p"></main><script type="module">
+const $=i=>document.getElementById(i),d=new URLSearchParams(location.search).get('d')||'',k=location.hash.slice(1);
+const phone=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
+try{if(!/^[a-z]+$/.test(d)||!k)throw 0;
+ const q=await fetch(d+'.bin',{cache:'no-cache'});if(!q.ok)throw 0;const u=new Uint8Array(await q.arrayBuffer());
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const r=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12)),n=new DataView(r).getUint32(0),h=JSON.parse(new TextDecoder().decode(new Uint8Array(r,4,n)));
+ let o=4+n;const P=h.n.map(z=>{const x=r.slice(o,o+z);o+=z;return x}),pdf=new File([P[0]],'해이언니_'+h.t.replace(/ /g,'_')+'.pdf',{type:'application/pdf'});
+ document.title='해이언니 '+h.t;$('t').textContent=h.t+' · A4 '+(P.length-1)+'장';
+ const I=P.slice(1).map((x,i)=>{const e=new Image();e.src=URL.createObjectURL(new Blob([x],{type:'image/jpeg'}));e.alt=(i+1)+'쪽';$('p').append(e);return e});
+ await Promise.all(I.map(e=>e.decode()));$('m').remove();
+ $('pr').hidden=false;$('pr').onclick=()=>print();
+ const can=navigator.canShare&&navigator.canShare({files:[pdf]});$('sh').hidden=false;if(!(phone&&can))$('sh').textContent='PDF 저장';
+ $('sh').onclick=async()=>{if(phone&&can){try{await navigator.share({files:[pdf]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(pdf);a.download=pdf.name;a.click()};
+ window.READY=I.length;if(!phone)setTimeout(()=>print(),300);
+}catch(_){$('m').textContent='방에서 [A4로 출력·보내기]를 다시 눌러 주세요'}
+</script></body></html>
